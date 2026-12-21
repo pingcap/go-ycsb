@@ -14,7 +14,6 @@
 package measurement
 
 import (
-	"sort"
 	"time"
 
 	hdrhistogram "github.com/HdrHistogram/hdrhistogram-go"
@@ -22,9 +21,8 @@ import (
 )
 
 type histogram struct {
-	boundCounts util.ConcurrentMap
-	startTime   time.Time
-	hist        *hdrhistogram.Histogram
+	startTime time.Time
+	hist      *hdrhistogram.Histogram
 }
 
 // Metric name.
@@ -54,56 +52,19 @@ func (h *histogram) Measure(latency time.Duration) {
 	h.hist.RecordValue(latency.Microseconds())
 }
 
-func (h *histogram) Summary() []string {
-	res := h.getInfo()
-
-	return []string{
-		util.FloatToOneString(res[ELAPSED]),
-		util.IntToString(res[COUNT]),
-		util.FloatToOneString(res[QPS]),
-		util.IntToString(res[AVG]),
-		util.IntToString(res[MIN]),
-		util.IntToString(res[MAX]),
-		util.IntToString(res[PER50TH]),
-		util.IntToString(res[PER90TH]),
-		util.IntToString(res[PER95TH]),
-		util.IntToString(res[PER99TH]),
-		util.IntToString(res[PER999TH]),
-		util.IntToString(res[PER9999TH]),
-	}
-}
-
-func (h *histogram) getInfo() map[string]interface{} {
-	min := h.hist.Min()
-	max := h.hist.Max()
-	avg := int64(h.hist.Mean())
+func (h *histogram) Summary(percentiles []float64) []string {
+	elapsed := time.Since(h.startTime).Seconds()
 	count := h.hist.TotalCount()
-
-	bounds := h.boundCounts.Keys()
-	sort.Ints(bounds)
-
-	per50 := h.hist.ValueAtPercentile(50)
-	per90 := h.hist.ValueAtPercentile(90)
-	per95 := h.hist.ValueAtPercentile(95)
-	per99 := h.hist.ValueAtPercentile(99)
-	per999 := h.hist.ValueAtPercentile(99.9)
-	per9999 := h.hist.ValueAtPercentile(99.99)
-
-	elapsed := time.Now().Sub(h.startTime).Seconds()
-	qps := float64(count) / elapsed
-	res := make(map[string]interface{})
-	res[ELAPSED] = elapsed
-	res[COUNT] = count
-	res[QPS] = qps
-	res[AVG] = avg
-	res[MIN] = min
-	res[MAX] = max
-	res[PER50TH] = per50
-	res[PER90TH] = per90
-	res[PER95TH] = per95
-	res[PER99TH] = per99
-	res[PER999TH] = per999
-	res[PER9999TH] = per9999
-
-	return res
+	row := []string{
+		util.FloatToOneString(elapsed),
+		util.IntToString(count),
+		util.FloatToOneString(float64(count) / elapsed),
+		util.IntToString(int64(h.hist.Mean())),
+		util.IntToString(h.hist.Min()),
+		util.IntToString(h.hist.Max()),
+	}
+	for _, percentile := range percentiles {
+		row = append(row, util.IntToString(h.hist.ValueAtPercentile(percentile)))
+	}
+	return row
 }

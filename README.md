@@ -107,6 +107,7 @@ Available Commands:
 |field|default value|description|
 |-|-|-|
 |measurementtype|"histogram"|The mechanism for recording measurements, one of `histogram`, `raw` or `csv`|
+|hdrhistogram.percentiles|50,90,95,99,99.9,99.99|Comma-separated latency percentiles from 0 to 100, in display order. Set e.g. `hdrhistogram.percentiles=50,95,99.5` in a workload file. Invalid lists fall back to the defaults.|
 |measurement.output_file|""|File to write output to, default writes to stdout|
 
 ## Database Configuration
