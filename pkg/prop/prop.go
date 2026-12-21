@@ -119,6 +119,8 @@ const (
 
 	OutputStyle = "outputstyle"
 
+	MeasurementHistogramPercentiles = "hdrhistogram.percentiles"
+
 	// MeasurementHistogramPercentileExport properties -- related to histogram latencies exporting
 	MeasurementHistogramPercentileExport                = "histogram.percentiles.export"
 	MeasurementHistogramPercentileExportDefault         = false
