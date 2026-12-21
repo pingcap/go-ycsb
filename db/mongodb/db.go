@@ -191,11 +191,17 @@ func (c mongodbCreator) Create(p *properties.Properties) (ycsb.DB, error) {
 
 	fmt.Println("Connected to MongoDB!")
 
-	m := &mongoDB{
-		cli: cli,
-		db:  cli.Database(mongodbDatabaseDefault),
+	return newMongoDB(cli, connString.Database), nil
+}
+
+func newMongoDB(cli *mongo.Client, database string) *mongoDB {
+	if database == "" {
+		database = mongodbDatabaseDefault
 	}
-	return m, nil
+	return &mongoDB{
+		cli: cli,
+		db:  cli.Database(database),
+	}
 }
 
 func init() {
