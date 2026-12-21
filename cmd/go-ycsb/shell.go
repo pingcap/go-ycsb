@@ -18,7 +18,6 @@ import (
 	"fmt"
 	"io"
 	"strconv"
-	"strings"
 
 	"github.com/chzyer/readline"
 	"github.com/pingcap/go-ycsb/pkg/prop"
@@ -166,11 +165,10 @@ func runShellScanCommand(cmd *cobra.Command, args []string) {
 
 func runShellInsertCommand(cmd *cobra.Command, args []string) {
 	key := args[0]
-	values := make(map[string][]byte, len(args[1:]))
-
-	for _, arg := range args[1:] {
-		sep := strings.SplitN(arg, "=", 2)
-		values[sep[0]] = []byte(sep[1])
+	values, err := parseShellValues(args[1:])
+	if err != nil {
+		fmt.Println(err)
+		return
 	}
 
 	if err := globalDB.Insert(shellContext, tableName, key, values); err != nil {
@@ -183,11 +181,10 @@ func runShellInsertCommand(cmd *cobra.Command, args []string) {
 
 func runShellUpdateCommand(cmd *cobra.Command, args []string) {
 	key := args[0]
-	values := make(map[string][]byte, len(args[1:]))
-
-	for _, arg := range args[1:] {
-		sep := strings.SplitN(arg, "=", 2)
-		values[sep[0]] = []byte(sep[1])
+	values, err := parseShellValues(args[1:])
+	if err != nil {
+		fmt.Println(err)
+		return
 	}
 
 	if err := globalDB.Update(shellContext, tableName, key, values); err != nil {
@@ -241,7 +238,14 @@ func shellLoop() {
 		if line == "exit" {
 			return
 		}
-		args := strings.Split(strings.TrimSpace(line), " ")
+		args, err := splitShellArgs(line)
+		if err != nil {
+			fmt.Println(err)
+			continue
+		}
+		if len(args) == 0 {
+			continue
+		}
 		runShellCommand(args)
 	}
 }

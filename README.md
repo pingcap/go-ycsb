@@ -70,6 +70,13 @@ Available Commands:
   update      Update a record
 ```
 
+For `insert` and `update`, enclose field values containing spaces in double quotes.
+
+```text
+» insert hello.txt field0="hello world!"
+» update hello.txt field0="a = b" field1=example
+```
+
 ### Load
 
 ```bash
